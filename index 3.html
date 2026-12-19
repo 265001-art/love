@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Love in 20 Languages</title>
+  <meta name="description" content="One feeling, 20 languages." />
+  <meta property="og:title" content="Love in 20 Languages" />
+  <meta property="og:description" content="One feeling, 20 languages." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#07030b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Sans+SC:wght@400;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07030b;
+      color: #ffecf6;
+      font-family: "Outfit", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* Subtle tooltip when hovering or tapping a phrase */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(24, 10, 32, 0.82);
+      border: 1px solid rgba(255, 108, 160, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffecf6;
+      font-size: 13px;
+      line-height: 1.3;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -120%) scale(0.92);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 20;
+      box-shadow: 0 6px 24px rgba(118, 14, 66, 0.45);
+      text-align: center;
+    }
+    #tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -130%) scale(1);
+    }
+    #tooltip .lang-name {
+      color: #ff94bc;
+      font-size: 11px;
+      margin-left: 6px;
+    }
+
+    /* Floating minimalist control pill */
+    #controls {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(22, 9, 30, 0.55);
+      border: 1px solid rgba(255, 120, 170, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 30;
+      opacity: 0.72;
+      transition: opacity 0.25s ease;
+    }
+    #controls:hover, #controls:focus-within {
+      opacity: 1;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #ffd6e8;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 108, 160, 0.2);
+      transform: scale(1.06);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Customization modal */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 8, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    #modal-backdrop.open {
+      display: flex;
+    }
+    #modal {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(20, 8, 28, 0.96);
+      border: 1px solid rgba(255, 108, 160, 0.28);
+      border-radius: 20px;
+      padding: 20px;
+      color: #ffecf6;
+      direction: rtl;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+    #modal h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #ffd6e8;
+    }
+    #modal label {
+      display: block;
+      font-size: 12px;
+      color: #e6a9c4;
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+    #modal input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 120, 170, 0.28);
+      background: rgba(7, 3, 11, 0.85);
+      color: #ffecf6;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    #modal input[type="text"]:focus {
+      border-color: #ff6ca0;
+    }
+    .theme-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .theme-swatch {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .theme-swatch.active {
+      border-color: #ffecf6;
+      transform: scale(1.04);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff1e48, #ec69ee);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffecf6;
+      border: 1px solid rgba(255, 180, 210, 0.2);
+    }
+    #copy-toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #9ff7c8;
+      text-align: center;
+      min-height: 16px;
+    }
+    @media (max-width: 520px) {
+      #controls {
+        bottom: 12px;
+        right: 12px;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="tooltip"></div>
+
+  <div id="controls" aria-label="Controls">
+    <button class="icon-btn" id="btn-replay" title="Replay / إعادة" aria-label="Replay">↻</button>
+    <button class="icon-btn" id="btn-custom" title="Customize & Share / تخصيص ومشاركة" aria-label="Customize">✎</button>
+  </div>
+
+  <div id="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal">
+      <h2>تخصيص الرسالة</h2>
+      <label for="inp-title">العنوان فوق القلب</label>
+      <input id="inp-title" type="text" maxlength="60" placeholder="Love in 20 Languages" />
+      <label for="inp-msg">الرسالة تحت القلب</label>
+      <input id="inp-msg" type="text" maxlength="80" placeholder="One feeling, 20 languages." />
+      <label>لون القلب</label>
+      <div class="theme-row" id="theme-row"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btn-apply">تطبيق</button>
+        <button class="btn btn-secondary" id="btn-copy">نسخ لينك التخصيص</button>
+        <button class="btn btn-secondary" id="btn-close">إغلاق</button>
+      </div>
+      <div id="copy-toast"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- Constants matching the original animation ---
+      const CONFIG = {
+        BG: [7, 3, 11],
+        FLASH: [255, 236, 246],
+        HALO: [118, 14, 66],
+        TITLE_CHAR_DELAY: 0.05,
+        REVEAL_START: 2.3,
+        REVEAL_DURATION: 8.0,
+        FADE_IN: 0.45,
+        SETTLE: 0.60,
+        MESSAGE_FADE: 1.3,
+        BEAT_PERIOD: 1.7,
+        BEAT_SCALE: 0.028,
+        HEART_UNITS_W: 32.0,
+        HEART_UNITS_H: 29.0,
+        GLOW_OFFSETS: [[-1, 0], [1, 0], [0, -1], [0, 1]],
+      };
+
+      const THEMES = [
+        {
+          id: "crimson",
+          bg: [7, 3, 11],
+          halo: [118, 14, 66],
+          stops: [
+            [255, 30, 72],
+            [255, 70, 120],
+            [255, 108, 160],
+            [236, 105, 238],
+            [170, 110, 255],
+          ],
+          swatch: "linear-gradient(135deg, #ff1e48, #ff6ca0, #aa6eff)",
+        },
+        {
+          id: "sunset",
+          bg: [10, 4, 6],
+          halo: [130, 38, 22],
+          stops: [
+            [255, 45, 70],
+            [255, 95, 65],
+            [255, 145, 75],
+            [255, 185, 110],
+            [255, 220, 150],
+          ],
+          swatch: "linear-gradient(135deg, #ff2d46, #ff914b, #ffdc96)",
+        },
+        {
+          id: "aurora",
+          bg: [4, 6, 14],
+          halo: [38, 30, 118],
+          stops: [
+            [255, 65, 160],
+            [196, 85, 255],
+            [125, 120, 255],
+            [70, 195, 255],
+            [120, 245, 235],
+          ],
+          swatch: "linear-gradient(135deg, #ff41a0, #7d78ff, #78f5eb)",
+        },
+      ];
+
+      // Exact 20 phrases from the video
+      const PHRASES = [
+        { text: "أحبك", lang: "Arabic · العربية", rtl: true },
+        { text: "I love you", lang: "English · الإنجليزية", rtl: false },
+        { text: "Je t'aime", lang: "French · الفرنسية", rtl: false },
+        { text: "Ti amo", lang: "Italian · الإيطالية", rtl: false },
+        { text: "Te amo", lang: "Spanish · الإسبانية", rtl: false },
+        { text: "Eu te amo", lang: "Portuguese · البرتغالية", rtl: false },
+        { text: "Ich liebe dich", lang: "German · الألمانية", rtl: false },
+        { text: "Ik hou van jou", lang: "Dutch · الهولندية", rtl: false },
+        { text: "Seni seviyorum", lang: "Turkish · التركية", rtl: false },
+        { text: "Я тебя люблю", lang: "Russian · الروسية", rtl: false },
+        { text: "Σ' αγαπώ", lang: "Greek · اليونانية", rtl: false },
+        { text: "我爱你", lang: "Chinese · الصينية", rtl: false },
+        { text: "愛してる", lang: "Japanese · اليابانية", rtl: false },
+        { text: "사랑해", lang: "Korean · الكورية", rtl: false },
+        { text: "Aku cinta kamu", lang: "Indonesian · الإندونيسية", rtl: false },
+        { text: "Nakupenda", lang: "Swahili · السواحيلية", rtl: false },
+        { text: "मैं तुमसे प्यार करता/करती हूँ", lang: "Hindi · الهندية", rtl: false },
+        { text: "আমি তোমাকে ভালোবাসি", lang: "Bengali · البنغالية", rtl: false },
+        { text: "میں تم سے محبت کرتا/کرتی ہوں", lang: "Urdu · الأردية", rtl: true },
+        { text: "دوستت دارم", lang: "Persian · الفارسية", rtl: true },
+      ];
+
+      // Parse URL parameters so shared links keep custom title/message/theme
+      const params = new URLSearchParams(window.location.search);
+      let state = {
+        title: params.get("title") || "Love in 20 Languages",
+        message: params.get("msg") || "One feeling, 20 languages.",
+        themeId: params.get("theme") || "crimson",
+      };
+      let activeTheme = THEMES.find((t) => t.id === state.themeId) || THEMES[0];
+
+      // Sync document title
+      document.title = state.title;
+
+      // --- Helpers ---
+      const hasRTL = (str) => /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(str);
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const easeOutCubic = (v) => 1 - Math.pow(1 - clamp01(v), 3);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const lerpColor = (c1, c2, t) => [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t)),
+      ];
+      const rgbStr = (c, a = 1) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+
+      function sampleGradient(t, stops) {
+        const clamped = clamp01(t);
+        const scaled = clamped * (stops.length - 1);
+        const idx = Math.min(stops.length - 2, Math.floor(scaled));
+        const frac = scaled - idx;
+        return lerpColor(stops[idx], stops[idx + 1], frac);
+      }
+
+      // Heart parametric polygon
+      function buildHeartPolygon(samples = 180) {
+        const pts = [];
+        for (let i = 0; i < samples; i++) {
+          const t = (i / samples) * Math.PI * 2;
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          pts.push([x, -(y + 2.0)]);
+        }
+        return pts;
+      }
+
+      const HEART_POLY = buildHeartPolygon(180);
+
+      function pointInHeart(x, y, marginFactor = 1.0) {
+        const px = x / marginFactor;
+        const py = y / marginFactor;
+        let inside = false;
+        for (let i = 0, j = HEART_POLY.length - 1; i < HEART_POLY.length; j = i++) {
+          const xi = HEART_POLY[i][0], yi = HEART_POLY[i][1];
+          const xj = HEART_POLY[j][0], yj = HEART_POLY[j][1];
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function heartDistanceNorm(x, y) {
+        let minD = Infinity;
+        for (let i = 0; i < HEART_POLY.length; i += 2) {
+          const dx = x - HEART_POLY[i][0];
+          const dy = y - HEART_POLY[i][1];
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minD) minD = d2;
+        }
+        const dist = Math.sqrt(minD);
+        return clamp01(dist / 9.2);
+      }
+
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // --- Canvas setup ---
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const tooltip = document.getElementById("tooltip");
+
+      let W = 0, H = 0, DPR = 1;
+      let centerX = 0, centerY = 0, unitScale = 10;
+      let placedItems = [];
+      let dust = [];
+      let bursts = [];
+      let hoveredItem = null;
+      let startTime = performance.now();
+
+      function fontForPhrase(p, pxSize) {
+        const weight = p.text.length <= 10 ? 500 : 400;
+        const size = Math.max(8.5, pxSize).toFixed(2);
+        return `${weight} ${size}px "Outfit", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", system-ui, sans-serif`;
+      }
+
+      function initDust() {
+        dust = [];
+        const rand = mulberry32(2026);
+        const count = Math.min(75, Math.max(36, Math.floor((W * H) / 18000)));
+        for (let i = 0; i < count; i++) {
+          dust.push({
+            x: rand() * W,
+            y: rand() * H,
+            r: 0.5 + rand() * 1.35,
+            alpha: 0.12 + rand() * 0.38,
+            speedY: -4 - rand() * 10,
+            driftX: (rand() - 0.5) * 6,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+      }
+
+      function packHeartPhrases() {
+        placedItems = [];
+        const rand = mulberry32(1337);
+
+        const maxW = W * 0.88;
+        const maxH = H * 0.63;
+        unitScale = Math.min(maxW / CONFIG.HEART_UNITS_W, maxH / CONFIG.HEART_UNITS_H);
+        centerX = W * 0.5;
+        centerY = H * 0.51;
+
+        const baseFont = clamp01((unitScale - 5) / 20) * 8 + 10.2;
+        const minRowStep = Math.max(12, unitScale * 0.88);
+        const maxRowStep = Math.max(15, unitScale * 1.08);
+        const padX = Math.max(6, unitScale * 0.42);
+
+        const topY = -16.0;
+        const botY = 14.5;
+        let rowIdx = 0;
+        let phraseCursor = 0;
+
+        const deck = [...PHRASES];
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+
+        const stepUnits = ((minRowStep + maxRowStep) * 0.5) / unitScale;
+        const totalRows = Math.floor((botY - topY) / stepUnits);
+
+        const candidates = [];
+
+        for (let r = 0; r <= totalRows; r++) {
+          const uy = topY + r * stepUnits;
+          const spans = [];
+          let inSpan = false;
+          let sx = 0;
+          for (let ux = -16.5; ux <= 16.5; ux += 0.25) {
+            const inside = pointInHeart(ux, uy, 0.96);
+            if (inside && !inSpan) {
+              inSpan = true;
+              sx = ux;
+            } else if (!inside && inSpan) {
+              inSpan = false;
+              if (ux - sx > 1.8) spans.push([sx, ux]);
+            }
+          }
+          if (inSpan && 16.5 - sx > 1.8) spans.push([sx, 16.5]);
+
+          for (const [spanLeft, spanRight] of spans) {
+            let cursorX = (spanLeft + 0.4) * unitScale;
+            const limitX = (spanRight - 0.4) * unitScale;
+
+            while (cursorX < limitX) {
+              const remain = limitX - cursorX;
+              if (remain < 24) break;
+
+              let chosen = null;
+              let chosenWidth = 0;
+              let chosenFont = baseFont * (0.9 + rand() * 0.18);
+
+              const tryCount = phraseCursor < 20 ? 20 : 10;
+              for (let attempt = 0; attempt < tryCount; attempt++) {
+                const idx = phraseCursor < 20
+                  ? (phraseCursor + attempt) % deck.length
+                  : Math.floor(rand() * deck.length);
+                const p = deck[idx];
+                const fSize = Math.max(9.2, Math.min(18.5, chosenFont * (p.text.length > 18 ? 0.78 : p.text.length > 13 ? 0.88 : 1.0)));
+                ctx.font = fontForPhrase(p, fSize);
+                const tw = ctx.measureText(p.text).width;
+                if (tw <= remain) {
+                  chosen = p;
+                  chosenWidth = tw;
+                  chosenFont = fSize;
+                  break;
+                }
+              }
+
+              if (!chosen) {
+                const shortList = deck.filter((p) => p.text.length <= 8);
+                const p = shortList[Math.floor(rand() * shortList.length)];
+                const fSize = Math.max(8.2, baseFont * 0.72);
+                ctx.font = fontForPhrase(p, fSize);
+                const tw = ctx.measureText(p.text).width;
+                if (tw <= remain) {
+                  chosen = p;
+                  chosenWidth = tw;
+                  chosenFont = fSize;
+                } else {
+                  break;
+                }
+              }
+
+              const cxPx = cursorX + chosenWidth * 0.5;
+              const cyPx = uy * unitScale;
+              const uxCenter = cxPx / unitScale;
+              const edgeT = heartDistanceNorm(uxCenter, uy);
+
+              candidates.push({
+                phrase: chosen,
+                x: cxPx,
+                y: cyPx,
+                w: chosenWidth,
+                h: chosenFont * 1.15,
+                fontSize: chosenFont,
+                edgeT,
+                row: rowIdx,
+                revealAt: 0,
+              });
+
+              cursorX += chosenWidth + padX;
+              phraseCursor++;
+            }
+          }
+          rowIdx++;
+        }
+
+        const presentSet = new Set(candidates.map((c) => c.phrase.text));
+        const missing = PHRASES.filter((p) => !presentSet.has(p.text));
+        missing.forEach((mp) => {
+          const counts = {};
+          candidates.forEach((c) => { counts[c.phrase.text] = (counts[c.phrase.text] || 0) + 1; });
+          let best = candidates.find((c) => counts[c.phrase.text] > 1 && c.w > 60);
+          if (!best) best = candidates.find((c) => counts[c.phrase.text] > 1);
+          if (best) {
+            best.phrase = mp;
+            let fs = best.fontSize;
+            ctx.font = fontForPhrase(mp, fs);
+            let nw = ctx.measureText(mp.text).width;
+            while (nw > best.w * 1.18 && fs > 8.2) {
+              fs -= 0.4;
+              ctx.font = fontForPhrase(mp, fs);
+              nw = ctx.measureText(mp.text).width;
+            }
+            best.fontSize = fs;
+            best.w = nw;
+          }
+        });
+
+        candidates.forEach((item) => {
+          const normOrder = clamp01((item.y / (unitScale * 29)) + 0.5);
+          const mix = normOrder * 0.55 + rand() * 0.45;
+          item.revealAt = CONFIG.REVEAL_START + mix * CONFIG.REVEAL_DURATION;
+        });
+
+        placedItems = candidates;
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        initDust();
+        packHeartPhrases();
+      }
+
+      function spawnBurst(x, y) {
+        const count = 10;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 35 + Math.random() * 75;
+          bursts.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            life: 0,
+            maxLife: 0.75 + Math.random() * 0.45,
+            size: 5 + Math.random() * 6,
+            color: rgbStr(sampleGradient(Math.random(), activeTheme.stops), 1),
+          });
+        }
+      }
+
+      function drawMiniHeart(x, y, s, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(-s, -s * 0.2, -s * 0.65, -s * 1.05, 0, -s * 0.4);
+        ctx.bezierCurveTo(s * 0.65, -s * 1.05, s, -s * 0.2, 0, s * 0.35);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function beatScale(elapsed) {
+        const afterReveal = Math.max(0, elapsed - (CONFIG.REVEAL_START + CONFIG.REVEAL_DURATION * 0.7));
+        if (afterReveal <= 0) return 1;
+        const ramp = clamp01(afterReveal / 1.5);
+        const phase = (elapsed % CONFIG.BEAT_PERIOD) / CONFIG.BEAT_PERIOD;
+        const p1 = Math.exp(-Math.pow((phase - 0.14) / 0.065, 2));
+        const p2 = 0.55 * Math.exp(-Math.pow((phase - 0.28) / 0.075, 2));
+        const pulse = Math.max(p1, p2);
+        return 1 + pulse * CONFIG.BEAT_SCALE * ramp;
+      }
+
+      let lastTs = performance.now();
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const elapsed = (now - startTime) / 1000;
+
+        ctx.fillStyle = rgbStr(activeTheme.bg, 1);
+        ctx.fillRect(0, 0, W, H);
+
+        const scale = beatScale(elapsed);
+        const heartAlpha = clamp01((elapsed - CONFIG.REVEAL_START + 0.5) / 2.2);
+
+        const haloRadius = unitScale * 18.5 * scale;
+        const haloGrad = ctx.createRadialGradient(
+          centerX, centerY + unitScale * 0.5, unitScale * 1.5,
+          centerX, centerY + unitScale * 0.5, haloRadius
+        );
+        const haloPulse = 0.24 + 0.14 * ((scale - 1) / CONFIG.BEAT_SCALE);
+        haloGrad.addColorStop(0, rgbStr(activeTheme.halo, haloPulse * heartAlpha));
+        haloGrad.addColorStop(0.55, rgbStr(activeTheme.halo, haloPulse * 0.35 * heartAlpha));
+        haloGrad.addColorStop(1, rgbStr(activeTheme.bg, 0));
+        ctx.fillStyle = haloGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        dust.forEach((d) => {
+          d.y += d.speedY * dt;
+          d.x += Math.sin(elapsed * 0.6 + d.phase) * d.driftX * dt;
+          if (d.y < -6) {
+            d.y = H + 6;
+            d.x = Math.random() * W;
+          }
+          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 1.4 + d.phase);
+          ctx.fillStyle = `rgba(255, 224, 240, ${(d.alpha * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const titleStr = state.title;
+        const charsShown = Math.floor(elapsed / CONFIG.TITLE_CHAR_DELAY);
+        const visibleTitle = titleStr.slice(0, Math.min(titleStr.length, charsShown));
+        const titleSize = Math.max(19, Math.min(34, W * 0.048));
+        ctx.save();
+        ctx.font = `400 ${titleSize}px "Outfit", "Noto Sans Arabic", system-ui, sans-serif`;
+        ctx.direction = hasRTL(titleStr) ? "rtl" : "ltr";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const titleY = Math.max(38, centerY - unitScale * 17.8);
+        const titleAlpha = clamp01(elapsed / 0.6);
+        const titleColor = sampleGradient(0.42, activeTheme.stops);
+        const softTitle = lerpColor(CONFIG.FLASH, titleColor, 0.52);
+        ctx.shadowColor = rgbStr(activeTheme.halo, 0.75 * titleAlpha);
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = rgbStr(softTitle, 0.94 * titleAlpha);
+        ctx.fillText(visibleTitle, W * 0.5, titleY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.scale(scale, scale);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < placedItems.length; i++) {
+          const item = placedItems[i];
+          const localT = elapsed - item.revealAt;
+          if (localT <= 0) continue;
+
+          const fadeAlpha = easeOutCubic(localT / CONFIG.FADE_IN);
+          const settleT = easeOutCubic(localT / CONFIG.SETTLE);
+          const targetColor = sampleGradient(item.edgeT, activeTheme.stops);
+          const color = lerpColor(CONFIG.FLASH, targetColor, settleT);
+
+          const isHovered = hoveredItem === item;
+          const alpha = Math.min(1, fadeAlpha * (isHovered ? 1 : 0.97));
+          const popScale = localT < 0.35 ? 1 + (1 - easeOutCubic(localT / 0.35)) * 0.14 : (isHovered ? 1.12 : 1);
+
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          if (popScale !== 1) ctx.scale(popScale, popScale);
+          ctx.font = fontForPhrase(item.phrase, item.fontSize);
+          ctx.direction = item.phrase.rtl ? "rtl" : "ltr";
+
+          const glowAlpha = alpha * (isHovered ? 0.55 : 0.18 + (1 - settleT) * 0.25);
+          ctx.fillStyle = rgbStr(color, glowAlpha);
+          for (let g = 0; g < CONFIG.GLOW_OFFSETS.length; g++) {
+            const [ox, oy] = CONFIG.GLOW_OFFSETS[g];
+            ctx.fillText(item.phrase.text, ox * 0.85, oy * 0.85);
+          }
+
+          ctx.fillStyle = rgbStr(isHovered ? CONFIG.FLASH : color, alpha);
+          ctx.fillText(item.phrase.text, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        const msgStart = CONFIG.REVEAL_START + CONFIG.REVEAL_DURATION + 0.3;
+        if (elapsed > msgStart) {
+          const msgAlpha = easeOutCubic((elapsed - msgStart) / CONFIG.MESSAGE_FADE);
+          const msgY = Math.min(H - 46, centerY + unitScale * 16.6);
+          const msgSize = Math.max(13, Math.min(20, W * 0.028));
+          const msgRTL = hasRTL(state.message);
+          ctx.save();
+          ctx.font = `300 ${msgSize}px "Outfit", "Noto Sans Arabic", system-ui, sans-serif`;
+          ctx.direction = msgRTL ? "rtl" : "ltr";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.shadowColor = rgbStr(activeTheme.halo, 0.8 * msgAlpha);
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = rgbStr(CONFIG.FLASH, 0.9 * msgAlpha);
+          const displayMsg = `${state.message} `;
+          const textW = ctx.measureText(displayMsg).width;
+          const heartOffset = msgSize * 0.55;
+          if (msgRTL) {
+            ctx.fillText(displayMsg, W * 0.5 + heartOffset, msgY);
+            drawMiniHeart(
+              W * 0.5 + heartOffset - textW * 0.5 - msgSize * 0.52,
+              msgY + msgSize * 0.1,
+              msgSize * 0.44 * (0.95 + 0.1 * ((scale - 1) / CONFIG.BEAT_SCALE)),
+              rgbStr(activeTheme.stops[0], 1),
+              0.95 * msgAlpha
+            );
+          } else {
+            ctx.fillText(displayMsg, W * 0.5 - heartOffset, msgY);
+            drawMiniHeart(
+              W * 0.5 - heartOffset + textW * 0.5 + msgSize * 0.52,
+              msgY + msgSize * 0.1,
+              msgSize * 0.44 * (0.95 + 0.1 * ((scale - 1) / CONFIG.BEAT_SCALE)),
+              rgbStr(activeTheme.stops[0], 1),
+              0.95 * msgAlpha
+            );
+          }
+          ctx.restore();
+        }
+
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.life += dt;
+          if (b.life >= b.maxLife) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += 60 * dt;
+          const a = 1 - b.life / b.maxLife;
+          drawMiniHeart(b.x, b.y, b.size * (0.7 + 0.3 * a), b.color, a);
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      function hitTest(clientX, clientY) {
+        const elapsed = (performance.now() - startTime) / 1000;
+        const scale = beatScale(elapsed);
+        const lx = (clientX - centerX) / scale;
+        const ly = (clientY - centerY) / scale;
+        for (let i = placedItems.length - 1; i >= 0; i--) {
+          const item = placedItems[i];
+          if (elapsed < item.revealAt) continue;
+          if (
+            Math.abs(lx - item.x) <= item.w * 0.56 &&
+            Math.abs(ly - item.y) <= item.h * 0.65
+          ) {
+            return item;
+          }
+        }
+        return null;
+      }
+
+      function showTooltip(item, x, y) {
+        tooltip.innerHTML = `<strong>${item.phrase.text}</strong><span class="lang-name">${item.phrase.lang}</span>`;
+        tooltip.style.left = `${Math.max(80, Math.min(W - 80, x))}px`;
+        tooltip.style.top = `${Math.max(46, y)}px`;
+        tooltip.classList.add("visible");
+      }
+
+      let hideTipTimer = null;
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const item = hitTest(e.clientX, e.clientY);
+        hoveredItem = item;
+        if (item) {
+          canvas.style.cursor = "pointer";
+          showTooltip(item, e.clientX, e.clientY);
+        } else {
+          canvas.style.cursor = "default";
+          tooltip.classList.remove("visible");
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        spawnBurst(e.clientX, e.clientY);
+        const item = hitTest(e.clientX, e.clientY);
+        hoveredItem = item;
+        if (item) {
+          showTooltip(item, e.clientX, e.clientY);
+          clearTimeout(hideTipTimer);
+          hideTipTimer = setTimeout(() => {
+            tooltip.classList.remove("visible");
+            hoveredItem = null;
+          }, 2200);
+        } else {
+          tooltip.classList.remove("visible");
+        }
+      });
+
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        startTime = performance.now();
+        tooltip.classList.remove("visible");
+      });
+
+      const backdrop = document.getElementById("modal-backdrop");
+      const inpTitle = document.getElementById("inp-title");
+      const inpMsg = document.getElementById("inp-msg");
+      const themeRow = document.getElementById("theme-row");
+      const toast = document.getElementById("copy-toast");
+      let draftThemeId = state.themeId;
+
+      function renderSwatches() {
+        themeRow.innerHTML = "";
+        THEMES.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "theme-swatch" + (t.id === draftThemeId ? " active" : "");
+          btn.style.background = t.swatch;
+          btn.setAttribute("aria-label", t.id);
+          btn.addEventListener("click", () => {
+            draftThemeId = t.id;
+            renderSwatches();
+          });
+          themeRow.appendChild(btn);
+        });
+      }
+
+      document.getElementById("btn-custom").addEventListener("click", () => {
+        inpTitle.value = state.title;
+        inpMsg.value = state.message;
+        draftThemeId = state.themeId;
+        toast.textContent = "";
+        renderSwatches();
+        backdrop.classList.add("open");
+      });
+
+      document.getElementById("btn-close").addEventListener("click", () => {
+        backdrop.classList.remove("open");
+      });
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+
+      function applyCustom() {
+        state.title = inpTitle.value.trim() || "Love in 20 Languages";
+        state.message = inpMsg.value.trim() || "One feeling, 20 languages.";
+        state.themeId = draftThemeId;
+        activeTheme = THEMES.find((t) => t.id === state.themeId) || THEMES[0];
+        document.title = state.title;
+        startTime = performance.now();
+        backdrop.classList.remove("open");
+      }
+
+      document.getElementById("btn-apply").addEventListener("click", applyCustom);
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        if (!/^https?:$/.test(window.location.protocol)) {
+          toast.textContent = "ارفع الملف الأول على استضافة مجانية (زي Netlify Drop أو Tiiny.host) عشان اللينك يفتح عند أي حد";
+          return;
+        }
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set("title", inpTitle.value.trim() || "Love in 20 Languages");
+          u.searchParams.set("msg", inpMsg.value.trim() || "One feeling, 20 languages.");
+          u.searchParams.set("theme", draftThemeId);
+          await navigator.clipboard.writeText(u.toString());
+          toast.textContent = "اتنسخ اللينك! ابعته لأي حد";
+        } catch {
+          toast.textContent = "انسخ اللينك من شريط المتصفح فوق";
+        }
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          packHeartPhrases();
+        });
+      }
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
